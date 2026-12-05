@@ -95,7 +95,7 @@ let index=Number(localStorage.getItem('cmPuzzleIndex')||0); if(!Number.isFinite(
 let started=false,solved=false,doorOpen=false,moveTarget=null,moveSpeed=0;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x030914);scene.fog=new THREE.FogExp2(0x030914,.012);
 const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.position.set(0,2.2,0);camera.rotation.set(0,0,0);
-const renderer=new THREE.WebGLRenderer({antialias:false, powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.25));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;$('world').appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0x9bdcff,0x101827,1.5));
 const keyLight=new THREE.PointLight(0x31cfff,65,38);keyLight.position.set(0,6,0);scene.add(keyLight);
 const mat=(color,metalness=0,roughness=.65,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.5:0});
