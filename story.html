@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>CIPHER MIND — غرفة الشفرات</title>
+<style>
+:root{--cyan:#42e8ff;--blue:#168bff;--ink:#06101d;--panel:rgba(4,13,27,.9);--line:rgba(66,232,255,.4)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030812;color:#eafaff;font-family:Tahoma,Arial,sans-serif}
+#world{position:fixed;inset:0}canvas{display:block}
+#top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:12px;backdrop-filter:blur(10px);box-shadow:0 0 22px #00cfff18}
+#brand{font-weight:bold;letter-spacing:2px;color:var(--cyan)}
+#roomName{color:#fff}
+#progress{position:fixed;top:58px;left:12px;right:12px;height:5px;background:#12243a;border-radius:9px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#087dff,#4df4ff);box-shadow:0 0 14px var(--cyan);transition:width .5s}
+#mission{position:fixed;left:50%;top:14%;transform:translateX(-50%);width:min(550px,calc(100% - 28px));text-align:center;pointer-events:none;text-shadow:0 2px 12px #000}
+#mission small{color:var(--cyan);letter-spacing:3px;font-size:10px}
+#mission h1{font-size:clamp(20px,4vw,34px);margin:8px 0;text-shadow:0 0 24px #00bfff88}
+#mission p{font-size:13px;color:#b6c9dc;margin:0}
+#console{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(590px,calc(100% - 24px));background:linear-gradient(145deg,rgba(5,17,34,.96),rgba(3,9,20,.94));border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 0 40px #00aaff20, inset 0 0 28px #00aaff09}
+#consoleHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#screenLabel{font-size:11px;color:var(--cyan);letter-spacing:1px}
+#level{font-size:11px;color:#93a9c1}
+#puzzle{font-size:clamp(16px,3vw,21px);line-height:1.7;margin:8px 0 12px;white-space:pre-line}
+#clue{font-size:12px;color:#93acc5;margin-bottom:10px}
+#answerRow{display:flex;gap:8px}
+#answer{min-width:0;flex:1;background:#07172a;border:1px solid #24516d;border-radius:10px;padding:13px;color:white;font-size:17px;outline:none}
+#answer:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #42e8ff20}
+button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;padding:12px 15px;font-weight:bold}
+#submit{background:linear-gradient(120deg,#087dff,#17c9e8);color:#00101a;min-width:92px}
+#feedback{min-height:20px;font-size:12px;margin-top:9px;color:#9db8ce}
+#actions{display:flex;gap:8px;margin-top:10px}
+.secondary{background:#10253a;color:#c7e9ff;border:1px solid #244a66;flex:1}
+#next{display:none;background:#0b9e86;color:#001b18;flex:1}
+#hint{flex:1}
+#toast{position:fixed;top:22%;left:50%;transform:translate(-50%,-10px);opacity:0;background:#062a35;border:1px solid var(--cyan);padding:12px 18px;border-radius:12px;transition:.3s;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#controls{position:fixed;right:14px;bottom:220px;display:grid;grid-template-columns:48px 48px 48px;gap:5px;opacity:.8}
+#controls button{background:#06182bcc;border:1px solid #42e8ff66;color:#dffaff;padding:10px 0;font-size:17px}
+#controls .empty{visibility:hidden}
+#intro{position:fixed;inset:0;background:radial-gradient(ellipse at center,#0c2744 0,#030812 70%);display:flex;align-items:center;justify-content:center;padding:22px;z-index:5}
+#introCard{width:min(520px,100%);text-align:center;background:#061326eF;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 0 70px #007dff22}
+#introCard .logo{font-size:12px;letter-spacing:5px;color:var(--cyan)}
+#introCard h1{font-size:clamp(30px,7vw,52px);margin:15px 0 8px}
+#introCard p{color:#a8bed2;line-height:1.9;font-size:14px}
+#start{width:100%;margin-top:15px;background:linear-gradient(100deg,#087dff,#42e8ff);color:#00101a;font-size:16px;padding:15px}
+#reset{position:fixed;top:72px;right:12px;background:#071426bb;color:#8da8bf;border:1px solid #26415a;padding:7px 10px;font-size:10px}
+@media(max-width:600px){#controls{bottom:230px;right:8px;transform:scale(.83);transform-origin:right bottom}#mission{top:12%}#mission p{font-size:11px}#console{bottom:9px;padding:12px}#answer{padding:11px}#reset{top:68px}}
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div id="top"><div class="pill" id="brand">CIPHER MIND</div><div class="pill" id="roomName">المنشأة — غير مستكشفة</div></div>
+<div id="progress"><div id="bar"></div></div>
+<button id="reset">إعادة من البداية</button>
+<div id="mission"><small>SECURE FACILITY / LIVE SYSTEM</small><h1>منشأة الشفرات</h1><p>حل الشفرة على شاشة الجدار لفتح البوابة التالية</p></div>
+<div id="controls"><span class="empty"></span><button data-move="forward">↑</button><span class="empty"></span><button data-move="left">←</button><button data-move="back">↓</button><button data-move="right">→</button></div>
+<div id="console">
+ <div id="consoleHead"><span id="screenLabel">▣ شاشة التحكم المثبتة بالجدار</span><span id="level">غرفة 1 / 5 — شفرة 1 / 4</span></div>
+ <div id="puzzle">ابدأ المهمة لتشغيل الشاشة</div><div id="clue">كل حل صحيح يحرر قفل البوابة</div>
+ <div id="answerRow"><input id="answer" autocomplete="off" autocapitalize="off" placeholder="اكتب الحل هنا"><button id="submit">تحقق</button></div>
+ <div id="feedback">النظام بانتظار بدء المهمة…</div>
+ <div id="actions"><button class="secondary" id="hint">تلميح</button><button id="next">اعبر إلى الغرفة التالية ←</button></div>
+</div>
+<div id="toast"></div>
+<div id="intro"><div id="introCard"><div class="logo">CIPHER MIND // IMMERSIVE PROTOCOL</div><h1>غرفة الشفرات</h1><p>أنت داخل منشأة مغلقة. لا توجد شخصيات ولا قوائم مراحل تقليدية؛ أنت ترى المكان من منظورك داخل ممرات ثلاثية الأبعاد. افحص شاشة الجدار، فك الشفرة، ثم شاهد البوابة المعدنية وهي تفتح لتنتقل إلى الغرفة التالية.</p><p>خمسة أقسام، عشرون لغزاً متدرجاً، وأقفال متتابعة. تقدمك يُحفظ تلقائياً على هذا الجهاز.</p><button id="start">ابدأ الدخول إلى المنشأة</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id);
+const puzzles=[
+{q:'فك شفرة قيصر التالية:\nFDHVDU',a:['caesar'],hint:'أعد كل حرف ثلاث خانات إلى الخلف.',display:'FDHVDU'},
+{q:'حوّل العدد الثنائي إلى رقم عشري:\n101101',a:['45'],hint:'القيم من اليمين: 1، 2، 4، 8، 16، 32.',display:'101101'},
+{q:'اقرأ شفرة مورس:\n.... . .-.. .-.. ---',a:['hello'],hint:'كل مجموعة من النقاط والشرطات تمثل حرفاً.',display:'.... . .-.. .-.. ---'},
+{q:'اعكس ترتيب الحروف لاستعادة الكلمة:\nةرفش',a:['شفرة'],hint:'ابدأ من آخر حرف إلى الأول.',display:'ةرفش'},
+{q:'شفرة Atbash: استبدل A بـ Z وB بـ Y وهكذا.\nXIBS',a:['cryh'],hint:'الحرف الأول يقابل آخر حرف في الأبجدية.',display:'XIBS'},
+{q:'حوّل Hex إلى نص:\n43 4F 44 45',a:['code'],hint:'كل زوج سداسي عشري يمثل رمز ASCII.',display:'43 4F 44 45'},
+{q:'ما الرقم التالي في التسلسل؟\n2، 6، 12، 20، 30، ؟',a:['42'],hint:'الفروق: 4، 6، 8، 10…',display:'2 6 12 20 30 ?'},
+{q:'احسب قيمة المفتاح:\n(8 × 7) − (18 ÷ 3)',a:['50'],hint:'نفّذ الضرب والقسمة قبل الطرح.',display:'(8×7)-(18÷3)'},
+{q:'فك ترميز Base64:\nU0VDVVJF',a:['secure'],hint:'النص مشفّر بترميز Base64.',display:'U0VDVVJF'},
+{q:'أكمل النمط المنطقي:\n1، 1، 2، 3، 5، 8، ؟',a:['13'],hint:'كل رقم يساوي مجموع الرقمين السابقين.',display:'1 1 2 3 5 8 ?'},
+{q:'فك شفرة قيصر بمقدار 5 للخلف:\nMJQQT',a:['hello'],hint:'ارجع خمسة أحرف في الأبجدية لكل حرف.',display:'MJQQT'},
+{q:'حوّل الثنائي إلى نص ASCII:\n01001111 01010000 01000101 01001110',a:['open'],hint:'كل 8 خانات تمثل حرفاً واحداً.',display:'01001111 01010000 01000101 01001110'},
+{q:'ما ناتج المعادلة؟\n3² + 4²',a:['25'],hint:'مربع 3 يساوي 9 ومربع 4 يساوي 16.',display:'3² + 4²'},
+{q:'فك مورس:\n-.-. .. .--. .... . .-.',a:['cipher'],hint:'اقرأ كل مجموعة مورس كحرف مستقل.',display:'-.-. .. .--. .... . .-.'},
+{q:'الكلمة معكوسة الحروف:\nnoitpyrcne',a:['encryption'],hint:'اقرأ من اليمين إلى اليسار.',display:'noitpyrcne'},
+{q:'فك Hex إلى نص:\n4C 4F 43 4B',a:['lock'],hint:'حوّل كل زوج إلى حرف ASCII.',display:'4C 4F 43 4B'},
+{q:'إذا كان A=1 وB=2… فما مجموع CIPHER؟',a:['59'],hint:'C=3, I=9, P=16, H=8, E=5, R=18.',display:'CIPHER'},
+{q:'أكمل النمط:\n3، 9، 27، 81، ؟',a:['243'],hint:'اضرب كل مرة في 3.',display:'3 9 27 81 ?'},
+{q:'فك شفرة Atbash:\nXLWV',a:['code'],hint:'اعكس ترتيب الأبجدية الإنجليزية لكل حرف.',display:'XLWV'},
+{q:'بوابة الخروج: اجمع مفاتيح الأقسام السابقة\n12 + 18 + 24 + 36',a:['90'],hint:'اجمع القيم الأربع للحصول على رمز التحرير النهائي.',display:'12 + 18 + 24 + 36'}
+];
+const rooms=['ردهة الدخول','ممر التشفير','مختبر الإشارات','غرفة المنطق','مركز التحكم'];
+let index=Number(localStorage.getItem('cmPuzzleIndex')||0); if(!Number.isFinite(index)||index<0||index>20)index=0;
+let started=false,solved=false,doorOpen=false,moveTarget=null,moveSpeed=0;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x030914);scene.fog=new THREE.FogExp2(0x030914,.012);
+const camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,180);camera.position.set(0,2.2,0);camera.rotation.y=Math.PI/2;
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('world').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0x9bdcff,0x101827,1.5));
+const keyLight=new THREE.PointLight(0x31cfff,65,38);keyLight.position.set(0,6,0);scene.add(keyLight);
+const mat=(color,metalness=0,roughness=.65,emissive=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive,emissiveIntensity:emissive?1.5:0});
+const floorMat=mat(0x101e2c,.65,.42),wallMat=mat(0x142438,.7,.45),trimMat=mat(0x168bb4,.7,.28,0x052b40),darkMat=mat(0x050b14,.4,.5),doorMat=mat(0x27394b,.85,.3),glowMat=new THREE.MeshStandardMaterial({color:0x42e8ff,emissive:0x00aaff,emissiveIntensity:2});
+const box=(x,y,z,w,h,d,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o};
+const doors=[];
+function wallScreen(x,z){const frame=box(x,3.15,z,5.3,3.25,.28,trimMat);const panel=box(x,3.15,z+.18,4.9,2.85,.08,darkMat);const cv=document.createElement('canvas');cv.width=1024;cv.height=560;const c=cv.getContext('2d');c.fillStyle='#03111f';c.fillRect(0,0,1024,560);c.strokeStyle='#42e8ff';c.lineWidth=5;c.strokeRect(16,16,992,528);c.fillStyle='#42e8ff';c.font='bold 42px Arial';c.fillText('CIPHER MIND // TERMINAL',48,85);c.fillStyle='#d9f8ff';c.font='34px Arial';c.fillText('PUZZLE TERMINAL ONLINE',48,170);c.fillStyle='#6fa6c6';c.font='26px Arial';c.fillText('حل التحدي من وحدة التحكم السفلية',48,245);c.fillStyle='#1aa8d8';c.fillRect(48,300,900,5);c.fillStyle='#42e8ff';c.font='24px monospace';c.fillText('ACCESS: LOCKED   |   WAITING FOR KEY',48,390);const tex=new THREE.CanvasTexture(cv);const screen=new THREE.Mesh(new THREE.PlaneGeometry(4.7,2.55),new THREE.MeshBasicMaterial({map:tex}));screen.position.set(x,3.15,z+.24);scene.add(screen);return {cv,c,tex};}
+const terminals=[];
+for(let r=0;r<5;r++){
+ const x=r*18;
+ box(x,0,-1,18,.35,18,floorMat);box(x,6,-1,18,.35,18,wallMat);
+ box(x,3,-10,18,6,.35,wallMat);box(x-9,3,-1,.35,6,18,wallMat);box(x+9,3,-1,.35,6,18,wallMat);
+ for(let s=-1;s<=1;s+=2){box(x+s*5.5,5.75,-1,2,.12,15,trimMat);const lamp=new THREE.PointLight(0x00aaff,12,12);lamp.position.set(x+s*5,5.4,-1);scene.add(lamp);}
+ for(let z=-7;z<=5;z+=4){box(x,0.25,z,13,.12,.12,trimMat);}
+ terminals.push(wallScreen(x-2.7,-9.78));
+ const door=box(x+9,3,-1,4.1,5.5,.5,doorMat);doors.push(door);
+ for(let side of [-1,1])box(x+9+side*2.25,3,-1,.35,6,.8,trimMat);
+ const light=new THREE.PointLight(0x168bff,20,16);light.position.set(x,5,-1);scene.add(light);
+}
+box(81,3,-1,.35,6,18,wallMat);box(72,0,-1,18,.35,18,floorMat);
+const exitGlow=box(81,3,-1,3.8,5,.2,glowMat);exitGlow.visible=false;
+function updateTerminal(){const p=puzzles[index];const room=Math.min(4,Math.floor(index/4));const local=index%4;const t=terminals[room];const c=t.c;c.fillStyle='#03111f';c.fillRect(0,0,1024,560);c.strokeStyle='#42e8ff';c.lineWidth=5;c.strokeRect(16,16,992,528);c.fillStyle='#42e8ff';c.font='bold 40px Arial';c.fillText('CIPHER MIND // '+String(room+1).padStart(2,'0'),48,78);c.fillStyle='#d9f8ff';c.font='bold 32px Arial';c.fillText('CHALLENGE '+String(local+1).padStart(2,'0')+' / 04',48,150);c.fillStyle='#5fa9c9';c.font='25px Arial';c.fillText('SECURITY TERMINAL — ENCRYPTED DATA',48,220);c.fillStyle='#42e8ff';c.fillRect(48,260,900,4);c.fillStyle='#d9f8ff';c.font='bold 38px monospace';c.fillText(p.display,48,350);c.fillStyle='#63a5c4';c.font='24px Arial';c.fillText(solved?'ACCESS GRANTED':'AWAITING DECRYPTION',48,440);t.tex.needsUpdate=true;
+ $('roomName').textContent=rooms[room];$('level').textContent='غرفة '+(room+1)+' / 5 — شفرة '+(local+1)+' / 4';$('bar').style.width=(index/20*100)+'%';$('puzzle').textContent=p.q;$('clue').textContent='كل إجابة صحيحة تفتح القفل التالي';$('answer').value='';$('feedback').textContent='الشاشة نشطة. أدخل مفتاح فك التشفير.';$('next').style.display='none';$('submit').disabled=false;$('answer').disabled=false;solved=false;doorOpen=false;camera.position.set(room*18,2.2,0);camera.rotation.set(0,Math.PI/2,0);doors.forEach((d,i)=>{d.position.y=3;d.visible=i<4;});}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
+function normalize(s){return s.trim().toLowerCase().replace(/[\s،,.-]/g,'').replace(/[أإآ]/g,'ا');}
+function check(){if(!started||solved||index>=20)return;const val=normalize($('answer').value);const p=puzzles[index];if(p.a.some(a=>normalize(a)===val)){solved=true;localStorage.setItem('cmPuzzleIndex',String(index+1));$('feedback').textContent='✓ تم فك الشفرة. القفل يتحرر الآن.';$('feedback').style.color='#55f0bd';$('submit').disabled=true;$('answer').disabled=true;const room=Math.floor(index/4);const local=index%4;const t=terminals[room];t.c.fillStyle='#031b19';t.c.fillRect(0,0,1024,560);t.c.strokeStyle='#55f0bd';t.c.lineWidth=5;t.c.strokeRect(16,16,992,528);t.c.fillStyle='#55f0bd';t.c.font='bold 56px Arial';t.c.fillText('ACCESS GRANTED',48,180);t.c.fillStyle='#d9f8ff';t.c.font='34px Arial';t.c.fillText('LOCK RELEASED // KEY ACCEPTED',48,280);t.tex.needsUpdate=true;const door=doors[room];let y=3;const lift=()=>{y=Math.max(-2.8,y-.13);door.position.y=y;if(y>-2.8)requestAnimationFrame(lift);else{doorOpen=true;toast('البوابة المعدنية فُتحت');}};lift();if(local===3){$('next').style.display='block';$('next').textContent=room===4?'إنهاء المهمة ✓':'اعبر إلى '+rooms[room+1]+' ←';}else{index++;localStorage.setItem('cmPuzzleIndex',String(index));setTimeout(()=>{updateTerminal();toast('تم فتح قفل الشاشة التالية');},1100);}}else{$('feedback').textContent='✕ المفتاح غير صحيح. راجع الشفرة وحاول مرة أخرى.';$('feedback').style.color='#ff8b8b';}}
+$('submit').addEventListener('click',check);$('answer').addEventListener('keydown',e=>{if(e.key==='Enter')check()});$('hint').addEventListener('click',()=>{if(started&&index<20)$('feedback').textContent='تلميح: '+puzzles[index].hint;});
+$('next').addEventListener('click',()=>{if(index>=20)return;const room=Math.floor(index/4);if(room===4){index=20;localStorage.setItem('cmPuzzleIndex','20');$('console').innerHTML='<div style="text-align:center;padding:18px"><div style="color:#55f0bd;font-size:12px;letter-spacing:3px">MISSION COMPLETE</div><h2 style="font-size:30px">تم اختراق ألغاز المنشأة بنجاح</h2><p style="color:#a8bed2;line-height:2">فُتحت جميع الأقسام الخمسة. عشرون شفرة تم حلها.</p><button id="again" style="background:#0b9e86;color:#001b18;width:100%">ابدأ من جديد</button></div>';$('again').onclick=()=>{localStorage.setItem('cmPuzzleIndex','0');location.reload()};$('bar').style.width='100%';$('roomName').textContent='مركز التحكم — تم التحرير';$('mission').innerHTML='<small>ACCESS GRANTED</small><h1>تم تحرير المنشأة</h1><p>اكتملت جميع التحديات</p>';exitGlow.visible=true;return;}index=(room+1)*4;localStorage.setItem('cmPuzzleIndex',String(index));const startX=room*18;const endX=(room+1)*18;let t=0;const glide=()=>{t=Math.min(1,t+.018);camera.position.x=THREE.MathUtils.lerp(startX,endX,t);camera.position.z=Math.sin(t*Math.PI)*-2;camera.lookAt(camera.position.x+5,2.2,0);if(t<1)requestAnimationFrame(glide);else{camera.position.set(endX,2.2,0);camera.rotation.set(0,Math.PI/2,0);updateTerminal();toast('دخلت '+rooms[room+1]);}};glide();});
+$('start').addEventListener('click',()=>{$('intro').style.display='none';started=true;if(index>=20){index=0;localStorage.setItem('cmPuzzleIndex','0')}updateTerminal();toast('تم تشغيل المنشأة');});
+$('reset').addEventListener('click',()=>{if(confirm('هل تريد مسح التقدم والبدء من أول غرفة؟')){localStorage.removeItem('cmPuzzleIndex');location.reload()}});
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
+document.querySelectorAll('[data-move]').forEach(b=>{const k=b.dataset.move;const down=()=>keys[k]=true;const up=()=>keys[k]=false;b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);});
+function animate(){requestAnimationFrame(animate);if(started&&!solved){const speed=.085;let dx=0,dz=0;if(keys.w||keys.arrowup||keys.forward)dx+=speed;if(keys.s||keys.arrowdown||keys.back)dx-=speed;if(keys.a||keys.arrowleft||keys.left)dz+=speed;if(keys.d||keys.arrowright||keys.right)dz-=speed;camera.position.x=Math.max(0,Math.min(80,camera.position.x+dx));camera.position.z=Math.max(-6,Math.min(6,camera.position.z+dz));}renderer.render(scene,camera);}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+if(index>0&&index<20){$('introCard').querySelector('p').textContent='تم العثور على تقدم سابق. ستكمل من التحدي رقم '+(index+1)+'.';}
+</script>
+</body></html>
