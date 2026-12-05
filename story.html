@@ -66,7 +66,7 @@ button{font-family:inherit;cursor:pointer;border:0;border-radius:10px;padding:12
 <div id="intro"><div id="introCard"><div class="logo">CIPHER MIND // IMMERSIVE PROTOCOL</div><h1>غرفة الشفرات</h1><p>أنت داخل منشأة مغلقة. لا توجد شخصيات ولا قوائم مراحل تقليدية؛ أنت ترى المكان من منظورك داخل ممرات ثلاثية الأبعاد. افحص شاشة الجدار، فك الشفرة، ثم شاهد البوابة المعدنية وهي تفتح لتنتقل إلى الغرفة التالية.</p><p>خمسة أقسام، عشرون لغزاً متدرجاً، وأقفال متتابعة. تقدمك يُحفظ تلقائياً على هذا الجهاز.</p><button id="start">ابدأ الدخول إلى المنشأة</button></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
-let THREE;try{THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');}catch(e){try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js');}catch(e2){document.getElementById('start').textContent='تعذر تحميل اللعبة — أعد تحميل الصفحة';document.getElementById('start').disabled=true;throw e2;}}
+import * as THREE from 'three';
 const $=id=>document.getElementById(id);
 const puzzles=[
 {q:'فك شفرة قيصر التالية:\nFDHVDU',a:['caesar'],hint:'أعد كل حرف ثلاث خانات إلى الخلف.',display:'FDHVDU'},
